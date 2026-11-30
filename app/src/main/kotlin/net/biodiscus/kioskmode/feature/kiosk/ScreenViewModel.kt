@@ -1,0 +1,80 @@
+package net.biodiscus.kioskmode.feature.kiosk
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Clock
+import java.time.LocalTime
+import javax.inject.Inject
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import net.biodiscus.kioskmode.core.screen.isNightTime
+import net.biodiscus.kioskmode.core.settings.KioskSettings
+import net.biodiscus.kioskmode.core.settings.SettingsRepository
+
+private const val STOP_TIMEOUT_MILLIS = 5_000L
+private const val DARK_BRIGHTNESS_PERCENT = 0
+private val CLOCK_CHECK_INTERVAL = 1.minutes
+
+@HiltViewModel
+internal class ScreenViewModel @Inject constructor(
+    private val settingsRepository: SettingsRepository,
+    private val clock: Clock,
+) : ViewModel() {
+
+    private val isDark = MutableStateFlow(false)
+    private var idleTimerJob: Job? = null
+
+    val uiState: StateFlow<ScreenUiState> =
+        combine(settingsRepository.settings, currentTimeOfDay(), isDark, ::toUiState)
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
+                initialValue = ScreenUiState(isDark = false, brightnessPercent = KioskSettings().brightnessPercent),
+            )
+
+    init {
+        restartIdleTimer()
+    }
+
+    fun onTouch() {
+        isDark.value = false
+        restartIdleTimer()
+    }
+
+    private fun restartIdleTimer() {
+        idleTimerJob?.cancel()
+        idleTimerJob = viewModelScope.launch {
+            val darkDelay = settingsRepository.settings.first().darkDelaySeconds.seconds
+            delay(darkDelay)
+            isDark.value = true
+        }
+    }
+
+    private fun currentTimeOfDay(): Flow<LocalTime> = flow {
+        while (true) {
+            emit(LocalTime.now(clock))
+            delay(CLOCK_CHECK_INTERVAL)
+        }
+    }
+
+    private fun toUiState(settings: KioskSettings, timeOfDay: LocalTime, isDark: Boolean): ScreenUiState {
+        if (isDark) return ScreenUiState(isDark = true, brightnessPercent = DARK_BRIGHTNESS_PERCENT)
+
+        val isNight = settings.isNightModeEnabled &&
+            isNightTime(timeOfDay, settings.nightModeStart, settings.nightModeEnd)
+        val brightnessPercent = if (isNight) settings.nightBrightnessPercent else settings.brightnessPercent
+        return ScreenUiState(isDark = false, brightnessPercent = brightnessPercent)
+    }
+}

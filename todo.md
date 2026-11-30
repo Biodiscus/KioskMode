@@ -30,3 +30,18 @@ Not tested yet. The code is in `feature/settings/` and `core/pin/`.
 5. The right PIN opens the settings. Change the URL or orientation, Save, and check the dashboard reloads or rotates.
 6. The on-screen keyboard works in lock task mode and doesn't cover the fields.
 7. Restart the app. The PIN is remembered and the settings are kept.
+
+## Verify step 5 (screen control) on the tablet
+
+Not tested yet. The code is in `feature/kiosk/ScreenViewModel.kt`, `DarkOverlay.kt` and `ScreenBrightness.kt`.
+
+1. The screen stays on and never times out by itself.
+2. In the settings, set the brightness to 100 and then to 10: the screen follows after Save.
+3. Leave "Go dark after" at 10 seconds. After 10 seconds without touching, the screen turns black and dims.
+4. The first touch on the dark screen only wakes it: the dashboard underneath does not react to that touch.
+5. Set night mode to start a few minutes from now. At that time the brightness drops to the night brightness
+   (within a minute). Turn night mode off and check it returns to the normal brightness.
+6. Check that the dark screen is really dark at 0 percent. If the tablet's backlight is fully off, check that the
+   camera keeps running while it is dark (needed for step 6). If it is still too bright, there is no lower
+   brightness to try, the overlay can't do more.
+7. Restart the app. The new settings are kept.

@@ -18,7 +18,7 @@ that reads the values.
 | Setting | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `brightnessPercent` | Int, 0-100 | 80 | Brightness while awake during the day. Also `PUT /brightness`. |
-| `darkDelayMinutes` | Int | 5 | Minutes after the last touch or last sighting of a face before the screen goes dark. With presence off, counted from the last touch only. |
+| `darkDelaySeconds` | Int | 10 | Seconds after the last touch or last sighting of a face before the screen goes dark. With presence off, counted from the last touch only. |
 | `isNightModeEnabled` | Boolean | true | |
 | `nightModeStart` | Time of day | 22:00 | |
 | `nightModeEnd` | Time of day | 07:00 | The period runs over midnight. |
@@ -58,6 +58,8 @@ These stay named constants in the code. They are not shown in the settings scree
 | Offline retry, first delay | 2 seconds | Doubles after each failed retry |
 | Offline retry, longest delay | 60 seconds | Upper limit for the retry delay |
 | Keep screen on | always | The kiosk never lets the tablet sleep |
+| Dark brightness | 0 percent | Brightness while the black overlay is shown |
+| Night clock check | every minute | How often the app checks if night mode starts or ends |
 | Lock screen | off | Switched off by the device owner |
 | Presence camera | low resolution, low frame rate | CameraX `ImageAnalysis` |
 

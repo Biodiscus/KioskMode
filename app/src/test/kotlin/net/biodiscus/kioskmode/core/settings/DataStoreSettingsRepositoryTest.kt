@@ -2,6 +2,7 @@ package net.biodiscus.kioskmode.core.settings
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import java.io.File
+import java.time.LocalTime
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
@@ -36,7 +37,16 @@ internal class DataStoreSettingsRepositoryTest {
     @Test
     fun `gives back the settings that were saved`() = runTest(UnconfinedTestDispatcher()) {
         val repository = createRepository()
-        val savedSettings = KioskSettings(startUrl = "http://dashboard.local", orientation = ScreenOrientation.PORTRAIT)
+        val savedSettings = KioskSettings(
+            startUrl = "http://dashboard.local",
+            orientation = ScreenOrientation.PORTRAIT,
+            brightnessPercent = 70,
+            darkDelaySeconds = 10,
+            isNightModeEnabled = false,
+            nightModeStart = LocalTime.of(21, 30),
+            nightModeEnd = LocalTime.of(6, 45),
+            nightBrightnessPercent = 15,
+        )
 
         repository.save(savedSettings)
 

@@ -16,6 +16,15 @@
     <string name="settings_start_url">Start URL</string>
     <string name="settings_start_url_hint">Starts with http:// or https://</string>
     <string name="settings_orientation">Screen orientation</string>
+    <string name="settings_brightness">Brightness</string>
+    <string name="settings_percent_hint">1 to 100 percent</string>
+    <string name="settings_dark_delay">Go dark after (seconds)</string>
+    <string name="settings_dark_delay_hint">Seconds without a touch, at least 1</string>
+    <string name="settings_night_mode">Night mode</string>
+    <string name="settings_night_mode_start">Night mode starts</string>
+    <string name="settings_night_mode_end">Night mode ends</string>
+    <string name="settings_time_hint">Time as HH:mm, for example 22:00</string>
+    <string name="settings_night_brightness">Night brightness</string>
     <string name="settings_save">Save</string>
     <string name="orientation_landscape">Landscape</string>
     <string name="orientation_portrait">Portrait</string>

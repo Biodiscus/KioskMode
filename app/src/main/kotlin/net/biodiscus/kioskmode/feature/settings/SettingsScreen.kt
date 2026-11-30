@@ -13,6 +13,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -29,38 +30,110 @@ import androidx.compose.ui.unit.dp
 import net.biodiscus.kioskmode.R
 import net.biodiscus.kioskmode.core.settings.KioskSettings
 import net.biodiscus.kioskmode.core.settings.ScreenOrientation
-import net.biodiscus.kioskmode.core.settings.isValidStartUrl
 
 @Composable
 internal fun SettingsScreen(settings: KioskSettings, onSave: (KioskSettings) -> Unit, onClose: () -> Unit) {
-    var startUrl by remember { mutableStateOf(settings.startUrl) }
-    var orientation by remember { mutableStateOf(settings.orientation) }
-    val trimmedStartUrl = startUrl.trim()
-    val isStartUrlValid = isValidStartUrl(trimmedStartUrl)
+    var draft by remember { mutableStateOf(SettingsDraft.from(settings)) }
+    val settingsToSave = draft.toSettingsOrNull()
 
     BackHandler(onBack = onClose)
     FormScreen {
         Text(text = stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineMedium)
-        OutlinedTextField(
-            value = startUrl,
-            onValueChange = { startUrl = it },
-            label = { Text(stringResource(R.string.settings_start_url)) },
-            isError = !isStartUrlValid,
-            supportingText = { Text(stringResource(R.string.settings_start_url_hint)) },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-            modifier = Modifier.fillMaxWidth(),
+        SettingsTextField(
+            value = draft.startUrl,
+            onValueChange = { draft = draft.copy(startUrl = it) },
+            labelResource = R.string.settings_start_url,
+            isValid = draft.isStartUrlValid,
+            hintResource = R.string.settings_start_url_hint,
+            keyboardType = KeyboardType.Uri,
         )
-        OrientationChoice(selected = orientation, onSelected = { orientation = it })
+        OrientationChoice(selected = draft.orientation, onSelected = { draft = draft.copy(orientation = it) })
+        SettingsTextField(
+            value = draft.brightnessPercent,
+            onValueChange = { draft = draft.copy(brightnessPercent = it) },
+            labelResource = R.string.settings_brightness,
+            isValid = draft.isBrightnessPercentValid,
+            hintResource = R.string.settings_percent_hint,
+            keyboardType = KeyboardType.Number,
+        )
+        SettingsTextField(
+            value = draft.darkDelaySeconds,
+            onValueChange = { draft = draft.copy(darkDelaySeconds = it) },
+            labelResource = R.string.settings_dark_delay,
+            isValid = draft.isDarkDelaySecondsValid,
+            hintResource = R.string.settings_dark_delay_hint,
+            keyboardType = KeyboardType.Number,
+        )
+        NightModeSwitch(
+            isEnabled = draft.isNightModeEnabled,
+            onEnabledChange = { draft = draft.copy(isNightModeEnabled = it) },
+        )
+        SettingsTextField(
+            value = draft.nightModeStart,
+            onValueChange = { draft = draft.copy(nightModeStart = it) },
+            labelResource = R.string.settings_night_mode_start,
+            isValid = draft.isNightModeStartValid,
+            hintResource = R.string.settings_time_hint,
+            keyboardType = KeyboardType.Text,
+        )
+        SettingsTextField(
+            value = draft.nightModeEnd,
+            onValueChange = { draft = draft.copy(nightModeEnd = it) },
+            labelResource = R.string.settings_night_mode_end,
+            isValid = draft.isNightModeEndValid,
+            hintResource = R.string.settings_time_hint,
+            keyboardType = KeyboardType.Text,
+        )
+        SettingsTextField(
+            value = draft.nightBrightnessPercent,
+            onValueChange = { draft = draft.copy(nightBrightnessPercent = it) },
+            labelResource = R.string.settings_night_brightness,
+            isValid = draft.isNightBrightnessPercentValid,
+            hintResource = R.string.settings_percent_hint,
+            keyboardType = KeyboardType.Number,
+        )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(
-                onClick = { onSave(KioskSettings(trimmedStartUrl, orientation)) },
-                enabled = isStartUrlValid,
+                onClick = { if (settingsToSave != null) onSave(settingsToSave) },
+                enabled = settingsToSave != null,
             ) {
                 Text(stringResource(R.string.settings_save))
             }
             TextButton(onClick = onClose) { Text(stringResource(R.string.cancel)) }
         }
+    }
+}
+
+@Composable
+private fun SettingsTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    @StringRes labelResource: Int,
+    isValid: Boolean,
+    @StringRes hintResource: Int,
+    keyboardType: KeyboardType,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(stringResource(labelResource)) },
+        isError = !isValid,
+        supportingText = { Text(stringResource(hintResource)) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+@Composable
+private fun NightModeSwitch(isEnabled: Boolean, onEnabledChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(text = stringResource(R.string.settings_night_mode), style = MaterialTheme.typography.titleMedium)
+        Switch(checked = isEnabled, onCheckedChange = onEnabledChange)
     }
 }
 

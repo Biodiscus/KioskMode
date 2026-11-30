@@ -1,6 +1,8 @@
 package net.biodiscus.kioskmode
 
 import android.os.Bundle
+import android.view.MotionEvent
+import android.view.WindowManager
 import android.webkit.CookieManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -13,6 +15,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import net.biodiscus.kioskmode.core.admin.KioskLockdown
 import net.biodiscus.kioskmode.feature.kiosk.KioskViewModel
+import net.biodiscus.kioskmode.feature.kiosk.ScreenViewModel
 import net.biodiscus.kioskmode.feature.settings.SettingsViewModel
 
 @AndroidEntryPoint
@@ -23,14 +26,16 @@ class MainActivity : ComponentActivity() {
 
     private val kioskViewModel: KioskViewModel by viewModels()
     private val settingsViewModel: SettingsViewModel by viewModels()
+    private val screenViewModel: ScreenViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         kioskLockdown.lockDown(this)
         setContent {
             MaterialTheme {
-                KioskApp(kioskViewModel, settingsViewModel)
+                KioskApp(kioskViewModel, settingsViewModel, screenViewModel)
             }
         }
     }
@@ -38,6 +43,11 @@ class MainActivity : ComponentActivity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) hideSystemBars()
+    }
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) screenViewModel.onTouch()
+        return super.dispatchTouchEvent(event)
     }
 
     override fun onStop() {

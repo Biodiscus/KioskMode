@@ -140,3 +140,6 @@ The control API adds `core/controlapi`, see [HA_IDEAS.md](HA_IDEAS.md).
    running while it is dark).
 7. The Home Assistant control API, see [HA_IDEAS.md](HA_IDEAS.md).
 8. Check why Home Assistant shows as white while it's night
+9. Decompile Fully Kiosk Browser on my own machine to see how its screensaver and screen-off mode darken the
+   screen (brightness value, overlay or real screen-off, how it keeps the camera running). Only to learn how it
+   behaves: Fully is proprietary, so nothing is copied into this project.

@@ -7,8 +7,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import net.biodiscus.kioskmode.feature.kiosk.ApplyBrightness
+import net.biodiscus.kioskmode.feature.kiosk.DarkOverlay
 import net.biodiscus.kioskmode.feature.kiosk.KioskScreen
 import net.biodiscus.kioskmode.feature.kiosk.KioskViewModel
+import net.biodiscus.kioskmode.feature.kiosk.ScreenViewModel
 import net.biodiscus.kioskmode.feature.settings.PinPromptScreen
 import net.biodiscus.kioskmode.feature.settings.PinSetupScreen
 import net.biodiscus.kioskmode.feature.settings.SettingsGestureCorner
@@ -17,9 +20,16 @@ import net.biodiscus.kioskmode.feature.settings.SettingsUiState
 import net.biodiscus.kioskmode.feature.settings.SettingsViewModel
 
 @Composable
-internal fun KioskApp(kioskViewModel: KioskViewModel, settingsViewModel: SettingsViewModel) {
+internal fun KioskApp(
+    kioskViewModel: KioskViewModel,
+    settingsViewModel: SettingsViewModel,
+    screenViewModel: ScreenViewModel,
+) {
     val kioskState by kioskViewModel.uiState.collectAsStateWithLifecycle()
     val settingsState by settingsViewModel.uiState.collectAsStateWithLifecycle()
+    val screenState by screenViewModel.uiState.collectAsStateWithLifecycle()
+
+    ApplyBrightness(screenState.brightnessPercent)
 
     when (val state = settingsState) {
         SettingsUiState.Loading -> Unit
@@ -36,6 +46,7 @@ internal fun KioskApp(kioskViewModel: KioskViewModel, settingsViewModel: Setting
                 modifier = Modifier.align(Alignment.BottomEnd),
             )
             SettingsOverlay(state, settingsViewModel)
+            if (screenState.isDark) DarkOverlay()
         }
     }
 }
