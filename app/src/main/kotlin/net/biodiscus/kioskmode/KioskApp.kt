@@ -12,6 +12,7 @@ import net.biodiscus.kioskmode.feature.kiosk.DarkOverlay
 import net.biodiscus.kioskmode.feature.kiosk.KioskScreen
 import net.biodiscus.kioskmode.feature.kiosk.KioskViewModel
 import net.biodiscus.kioskmode.feature.kiosk.ScreenViewModel
+import net.biodiscus.kioskmode.feature.menu.SideMenu
 import net.biodiscus.kioskmode.feature.settings.PinPromptScreen
 import net.biodiscus.kioskmode.feature.settings.PinSetupScreen
 import net.biodiscus.kioskmode.feature.settings.SettingsGestureCorner
@@ -45,6 +46,11 @@ internal fun KioskApp(
                 onGestureCompleted = settingsViewModel::onSettingsRequested,
                 modifier = Modifier.align(Alignment.BottomEnd),
             )
+            SideMenu(
+                onSettingsClick = settingsViewModel::onSettingsRequested,
+                onGoToStartUrlClick = kioskViewModel::onRefresh,
+                modifier = Modifier.align(Alignment.CenterStart),
+            )
             SettingsOverlay(state, settingsViewModel)
             if (screenState.isDark) DarkOverlay()
         }
@@ -61,6 +67,7 @@ private fun SettingsOverlay(state: SettingsUiState, settingsViewModel: SettingsV
         )
         is SettingsUiState.Editing -> SettingsScreen(
             settings = state.settings,
+            apiToken = state.apiToken,
             onSave = settingsViewModel::onSettingsSaved,
             onClose = settingsViewModel::onSettingsClosed,
         )

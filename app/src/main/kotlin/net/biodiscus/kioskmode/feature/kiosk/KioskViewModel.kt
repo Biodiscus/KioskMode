@@ -10,6 +10,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import net.biodiscus.kioskmode.core.controlapi.KioskCommandBus
+import net.biodiscus.kioskmode.core.controlapi.KioskStatusBoard
 import net.biodiscus.kioskmode.core.settings.KioskSettings
 import net.biodiscus.kioskmode.core.settings.SettingsRepository
 
@@ -18,6 +21,8 @@ private const val STOP_TIMEOUT_MILLIS = 5_000L
 @HiltViewModel
 internal class KioskViewModel @Inject constructor(
     settingsRepository: SettingsRepository,
+    commandBus: KioskCommandBus,
+    private val statusBoard: KioskStatusBoard,
 ) : ViewModel() {
 
     private val pageState = MutableStateFlow(PageState())
@@ -29,16 +34,22 @@ internal class KioskViewModel @Inject constructor(
             initialValue = KioskUiState.Loading,
         )
 
+    init {
+        viewModelScope.launch { commandBus.reloadRequests.collect { onRefresh() } }
+    }
+
     fun onRefresh() {
         pageState.update { it.copy(isRefreshing = true, reloadCount = it.reloadCount + 1) }
     }
 
     fun onPageLoaded() {
         pageState.update { it.copy(isOffline = false, isRefreshing = false) }
+        statusBoard.reportPageOnline(true)
     }
 
     fun onPageLoadFailed() {
         pageState.update { it.copy(isOffline = true, isRefreshing = false) }
+        statusBoard.reportPageOnline(false)
     }
 
     private fun toReadyState(settings: KioskSettings, pageState: PageState): KioskUiState =

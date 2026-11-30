@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import net.biodiscus.kioskmode.core.pin.PinRepository
+import net.biodiscus.kioskmode.core.settings.ApiTokenRepository
 import net.biodiscus.kioskmode.core.settings.KioskSettings
 import net.biodiscus.kioskmode.core.settings.SettingsRepository
 
@@ -20,6 +21,7 @@ private const val STOP_TIMEOUT_MILLIS = 5_000L
 internal class SettingsViewModel @Inject constructor(
     private val pinRepository: PinRepository,
     private val settingsRepository: SettingsRepository,
+    private val apiTokenRepository: ApiTokenRepository,
 ) : ViewModel() {
 
     private val access = MutableStateFlow<Access>(Access.Closed)
@@ -43,7 +45,11 @@ internal class SettingsViewModel @Inject constructor(
     fun onPinSubmitted(pin: String) {
         viewModelScope.launch {
             val isPinCorrect = pinRepository.isCorrect(pin)
-            access.value = if (isPinCorrect) Access.Granted else Access.AskingForPin(isPinWrong = true)
+            access.value = if (isPinCorrect) {
+                Access.Granted(apiTokenRepository.getToken())
+            } else {
+                Access.AskingForPin(isPinWrong = true)
+            }
         }
     }
 
@@ -63,7 +69,7 @@ internal class SettingsViewModel @Inject constructor(
         return when (access) {
             Access.Closed -> SettingsUiState.Closed
             is Access.AskingForPin -> SettingsUiState.AskingForPin(access.isPinWrong)
-            Access.Granted -> SettingsUiState.Editing(settings)
+            is Access.Granted -> SettingsUiState.Editing(settings, access.apiToken)
         }
     }
 
@@ -72,6 +78,6 @@ internal class SettingsViewModel @Inject constructor(
 
         data class AskingForPin(val isPinWrong: Boolean) : Access
 
-        data object Granted : Access
+        data class Granted(val apiToken: String) : Access
     }
 }

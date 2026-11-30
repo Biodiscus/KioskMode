@@ -12,6 +12,8 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
+import net.biodiscus.kioskmode.core.settings.ApiTokenRepository
+import net.biodiscus.kioskmode.core.settings.DataStoreApiTokenRepository
 import net.biodiscus.kioskmode.core.settings.DataStoreSettingsRepository
 import net.biodiscus.kioskmode.core.settings.SettingsRepository
 
@@ -23,6 +25,9 @@ internal abstract class SettingsModule {
 
     @Binds
     abstract fun bindSettingsRepository(repository: DataStoreSettingsRepository): SettingsRepository
+
+    @Binds
+    abstract fun bindApiTokenRepository(repository: DataStoreApiTokenRepository): ApiTokenRepository
 
     companion object {
         @Provides

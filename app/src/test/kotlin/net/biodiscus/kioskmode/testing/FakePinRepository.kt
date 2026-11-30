@@ -15,5 +15,9 @@ internal class FakePinRepository(initialPin: String? = null) : PinRepository {
         storedPin.value = pin
     }
 
+    override suspend fun clearPin() {
+        storedPin.value = null
+    }
+
     override suspend fun isCorrect(pin: String): Boolean = pin == storedPin.value
 }

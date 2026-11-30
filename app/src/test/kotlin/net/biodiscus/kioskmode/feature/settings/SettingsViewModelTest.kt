@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import net.biodiscus.kioskmode.core.settings.KioskSettings
+import net.biodiscus.kioskmode.testing.FakeApiTokenRepository
 import net.biodiscus.kioskmode.testing.FakePinRepository
 import net.biodiscus.kioskmode.testing.FakeSettingsRepository
 import net.biodiscus.kioskmode.testing.MainDispatcherRule
@@ -19,7 +20,7 @@ internal class SettingsViewModelTest {
     private val settingsRepository = FakeSettingsRepository()
 
     private fun createViewModel(pin: String? = "1234") =
-        SettingsViewModel(FakePinRepository(pin), settingsRepository)
+        SettingsViewModel(FakePinRepository(pin), settingsRepository, FakeApiTokenRepository("secret-token"))
 
     @Test
     fun `asks for a new pin on the first run`() = runTest {
@@ -76,7 +77,7 @@ internal class SettingsViewModelTest {
 
             viewModel.onPinSubmitted("1234")
 
-            assertEquals(SettingsUiState.Editing(KioskSettings()), awaitItem())
+            assertEquals(SettingsUiState.Editing(KioskSettings(), "secret-token"), awaitItem())
         }
     }
 

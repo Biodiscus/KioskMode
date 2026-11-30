@@ -10,7 +10,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.compose.material3.MaterialTheme
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -43,7 +42,7 @@ class MainActivity : ComponentActivity() {
         kioskLockdown.lockDown(this)
         requestCameraPermissionIfMissing()
         setContent {
-            MaterialTheme {
+            KioskTheme {
                 KioskApp(kioskViewModel, settingsViewModel, screenViewModel)
             }
         }

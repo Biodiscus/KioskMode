@@ -44,6 +44,16 @@ internal class DataStorePinRepositoryTest {
     }
 
     @Test
+    fun `has no pin after it was cleared`() = runTest(UnconfinedTestDispatcher()) {
+        val repository = createRepository()
+        repository.setPin("1234")
+
+        repository.clearPin()
+
+        assertFalse(repository.isPinSet.first())
+    }
+
+    @Test
     fun `accepts the pin that was chosen`() = runTest(UnconfinedTestDispatcher()) {
         val repository = createRepository()
         repository.setPin("1234")

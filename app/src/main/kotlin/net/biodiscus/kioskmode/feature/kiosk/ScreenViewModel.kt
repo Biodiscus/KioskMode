@@ -20,10 +20,14 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import net.biodiscus.kioskmode.core.controlapi.KioskCommandBus
+import net.biodiscus.kioskmode.core.controlapi.KioskStatusBoard
+import net.biodiscus.kioskmode.core.controlapi.ScreenCommand
 import net.biodiscus.kioskmode.core.presence.PresenceDetector
-import net.biodiscus.kioskmode.core.screen.isNightTime
+import net.biodiscus.kioskmode.core.screen.isNightModeActive
 import net.biodiscus.kioskmode.core.settings.KioskSettings
 import net.biodiscus.kioskmode.core.settings.SettingsRepository
 
@@ -36,6 +40,8 @@ internal class ScreenViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val clock: Clock,
     private val presenceDetector: PresenceDetector,
+    private val commandBus: KioskCommandBus,
+    private val statusBoard: KioskStatusBoard,
 ) : ViewModel() {
 
     private val isDark = MutableStateFlow(false)
@@ -44,6 +50,7 @@ internal class ScreenViewModel @Inject constructor(
 
     val uiState: StateFlow<ScreenUiState> =
         combine(settingsRepository.settings, currentTimeOfDay(), isDark, ::toUiState)
+            .onEach(::reportToStatusBoard)
             .stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
@@ -53,6 +60,7 @@ internal class ScreenViewModel @Inject constructor(
     init {
         restartIdleTimer()
         wakeOnFaceSightings()
+        obeyScreenCommands()
     }
 
     fun onTouch() = wakeUp()
@@ -65,6 +73,25 @@ internal class ScreenViewModel @Inject constructor(
         isDark.value = false
         restartIdleTimer()
     }
+
+    private fun goDark() {
+        idleTimerJob?.cancel()
+        isDark.value = true
+    }
+
+    private fun obeyScreenCommands() {
+        viewModelScope.launch {
+            commandBus.screenCommands.collect { command ->
+                when (command) {
+                    ScreenCommand.WAKE -> wakeUp()
+                    ScreenCommand.DARKEN -> goDark()
+                }
+            }
+        }
+    }
+
+    private fun reportToStatusBoard(state: ScreenUiState) =
+        statusBoard.reportScreen(state.isDark, state.brightnessPercent)
 
     private fun wakeOnFaceSightings() {
         viewModelScope.launch {
@@ -99,8 +126,7 @@ internal class ScreenViewModel @Inject constructor(
     private fun toUiState(settings: KioskSettings, timeOfDay: LocalTime, isDark: Boolean): ScreenUiState {
         if (isDark) return ScreenUiState(isDark = true, brightnessPercent = DARK_BRIGHTNESS_PERCENT)
 
-        val isNight = settings.isNightModeEnabled &&
-            isNightTime(timeOfDay, settings.nightModeStart, settings.nightModeEnd)
+        val isNight = isNightModeActive(settings, timeOfDay)
         val brightnessPercent = if (isNight) settings.nightBrightnessPercent else settings.brightnessPercent
         return ScreenUiState(isDark = false, brightnessPercent = brightnessPercent)
     }

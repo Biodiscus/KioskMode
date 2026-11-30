@@ -2,7 +2,9 @@ package net.biodiscus.kioskmode.core.settings
 
 import java.time.LocalTime
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 internal class ScreenSettingsRulesTest {
@@ -18,6 +20,13 @@ internal class ScreenSettingsRulesTest {
         assertNull(parseBrightnessPercent("0"))
         assertNull(parseBrightnessPercent("101"))
         assertNull(parseBrightnessPercent("bright"))
+    }
+
+    @Test
+    fun `tells whether a brightness is from 1 to 100 percent`() {
+        assertTrue(isValidBrightnessPercent(50))
+        assertFalse(isValidBrightnessPercent(0))
+        assertFalse(isValidBrightnessPercent(101))
     }
 
     @Test

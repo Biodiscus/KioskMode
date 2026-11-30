@@ -5,6 +5,9 @@ import java.time.LocalTime
 import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
+import net.biodiscus.kioskmode.core.controlapi.KioskCommandBus
+import net.biodiscus.kioskmode.core.controlapi.KioskStatusBoard
+import net.biodiscus.kioskmode.core.controlapi.ScreenCommand
 import net.biodiscus.kioskmode.core.settings.KioskSettings
 import net.biodiscus.kioskmode.testing.FakePresenceDetector
 import net.biodiscus.kioskmode.testing.FakeSettingsRepository
@@ -32,9 +35,11 @@ internal class ScreenViewModelTest {
     private val settingsRepository = FakeSettingsRepository(settings)
     private val clock = MutableClock(LocalTime.of(12, 0))
     private val presenceDetector = FakePresenceDetector()
+    private val commandBus = KioskCommandBus()
+    private val statusBoard = KioskStatusBoard()
 
     private fun createViewModel(isCameraPermissionGranted: Boolean = true): ScreenViewModel {
-        val viewModel = ScreenViewModel(settingsRepository, clock, presenceDetector)
+        val viewModel = ScreenViewModel(settingsRepository, clock, presenceDetector, commandBus, statusBoard)
         viewModel.onCameraPermissionChanged(isCameraPermissionGranted)
         return viewModel
     }
@@ -204,5 +209,59 @@ internal class ScreenViewModelTest {
         settingsRepository.save(settings.copy(brightnessPercent = 50))
 
         assertTrue(presenceDetector.isCameraOn)
+    }
+
+    @Test
+    fun `goes dark when the control api says so`() = runTest {
+        val viewModel = createViewModel()
+        viewModel.uiState.test {
+            skipItems(1)
+
+            commandBus.send(ScreenCommand.DARKEN)
+
+            assertEquals(ScreenUiState(isDark = true, brightnessPercent = 0), awaitItem())
+        }
+    }
+
+    @Test
+    fun `wakes up when the control api says so`() = runTest {
+        val viewModel = createViewModel()
+        viewModel.uiState.test {
+            skipItems(1)
+            commandBus.send(ScreenCommand.DARKEN)
+            skipItems(1)
+
+            commandBus.send(ScreenCommand.WAKE)
+
+            assertEquals(ScreenUiState(isDark = false, brightnessPercent = 80), awaitItem())
+        }
+    }
+
+    @Test
+    fun `stays dark after the control api darkened the screen`() = runTest {
+        val viewModel = createViewModel()
+        viewModel.uiState.test {
+            skipItems(1)
+            commandBus.send(ScreenCommand.DARKEN)
+            skipItems(1)
+
+            advanceTimeBy(10.minutes)
+
+            expectNoEvents()
+        }
+    }
+
+    @Test
+    fun `reports the screen to the status board`() = runTest {
+        val viewModel = createViewModel()
+        viewModel.uiState.test {
+            skipItems(1)
+
+            commandBus.send(ScreenCommand.DARKEN)
+            skipItems(1)
+
+            assertTrue(statusBoard.status.value.isScreenDark)
+            assertEquals(0, statusBoard.status.value.brightnessPercent)
+        }
     }
 }

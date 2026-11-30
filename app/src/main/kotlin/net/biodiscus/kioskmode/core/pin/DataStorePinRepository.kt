@@ -30,6 +30,13 @@ internal class DataStorePinRepository @Inject constructor(
         }
     }
 
+    override suspend fun clearPin() {
+        dataStore.edit { preferences ->
+            preferences.remove(PIN_SALT_KEY)
+            preferences.remove(PIN_HASH_KEY)
+        }
+    }
+
     override suspend fun isCorrect(pin: String): Boolean {
         val preferences = dataStore.data.first()
         val storedSalt = checkNotNull(preferences[PIN_SALT_KEY]) { "No PIN has been set" }

@@ -28,6 +28,8 @@ internal class DataStoreSettingsRepository @Inject constructor(
             preferences[NIGHT_MODE_START_KEY] = settings.nightModeStart.toString()
             preferences[NIGHT_MODE_END_KEY] = settings.nightModeEnd.toString()
             preferences[NIGHT_BRIGHTNESS_PERCENT_KEY] = settings.nightBrightnessPercent
+            preferences[API_ENABLED_KEY] = settings.isApiEnabled
+            preferences[API_PORT_KEY] = settings.apiPort
         }
     }
 
@@ -46,6 +48,8 @@ internal class DataStoreSettingsRepository @Inject constructor(
             nightModeStart = storedNightModeStart?.let(LocalTime::parse) ?: defaults.nightModeStart,
             nightModeEnd = storedNightModeEnd?.let(LocalTime::parse) ?: defaults.nightModeEnd,
             nightBrightnessPercent = preferences[NIGHT_BRIGHTNESS_PERCENT_KEY] ?: defaults.nightBrightnessPercent,
+            isApiEnabled = preferences[API_ENABLED_KEY] ?: defaults.isApiEnabled,
+            apiPort = preferences[API_PORT_KEY] ?: defaults.apiPort,
         )
     }
 
@@ -59,5 +63,7 @@ internal class DataStoreSettingsRepository @Inject constructor(
         val NIGHT_MODE_START_KEY = stringPreferencesKey("night_mode_start")
         val NIGHT_MODE_END_KEY = stringPreferencesKey("night_mode_end")
         val NIGHT_BRIGHTNESS_PERCENT_KEY = intPreferencesKey("night_brightness_percent")
+        val API_ENABLED_KEY = booleanPreferencesKey("api_enabled")
+        val API_PORT_KEY = intPreferencesKey("api_port")
     }
 }

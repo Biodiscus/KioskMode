@@ -7,5 +7,7 @@ internal interface PinRepository {
 
     suspend fun setPin(pin: String)
 
+    suspend fun clearPin()
+
     suspend fun isCorrect(pin: String): Boolean
 }

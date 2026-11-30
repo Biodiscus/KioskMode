@@ -143,3 +143,6 @@ The control API adds `core/controlapi`, see [HA_IDEAS.md](HA_IDEAS.md).
 9. Decompile Fully Kiosk Browser on my own machine to see how its screensaver and screen-off mode darken the
    screen (brightness value, overlay or real screen-off, how it keeps the camera running). Only to learn how it
    behaves: Fully is proprietary, so nothing is copied into this project.
+10. Side menu: pulling from the left edge opens a menu with two actions: "Settings" (through the PIN prompt) and
+    "Go to start URL". The edge swipe gets a narrow strip (32 dp) along the left edge, so it works next to the pull
+    to refresh and the Home Assistant dashboard's own gestures.

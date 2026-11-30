@@ -17,8 +17,11 @@ internal data class KioskSettings(
     val nightModeStart: LocalTime = LocalTime.of(22, 0),
     val nightModeEnd: LocalTime = LocalTime.of(7, 0),
     val nightBrightnessPercent: Int = 20,
+    val isApiEnabled: Boolean = false,
+    val apiPort: Int = DEFAULT_API_PORT,
 ) {
     companion object {
+        const val DEFAULT_API_PORT = 8080
         const val DEFAULT_START_URL = "https://home.tarwelaan.nl/dashboard-kiosk/default_view?kiosk"
     }
 }

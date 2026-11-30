@@ -20,6 +20,8 @@ internal class SettingsDraftTest {
         nightModeStart = LocalTime.of(21, 30),
         nightModeEnd = LocalTime.of(6, 45),
         nightBrightnessPercent = 15,
+        isApiEnabled = true,
+        apiPort = 9090,
     )
 
     @Test
@@ -69,6 +71,14 @@ internal class SettingsDraftTest {
         assertNull(draftWithBadStart.toSettingsOrNull())
         assertFalse(draftWithBadEnd.isNightModeEndValid)
         assertNull(draftWithBadEnd.toSettingsOrNull())
+    }
+
+    @Test
+    fun `gives no settings when the api port is invalid`() {
+        val draft = SettingsDraft.from(settings).copy(apiPort = "80")
+
+        assertFalse(draft.isApiPortValid)
+        assertNull(draft.toSettingsOrNull())
     }
 
     @Test

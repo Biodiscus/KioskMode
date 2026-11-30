@@ -2,11 +2,15 @@ package net.biodiscus.kioskmode.feature.kiosk
 
 import app.cash.turbine.test
 import kotlinx.coroutines.test.runTest
+import net.biodiscus.kioskmode.core.controlapi.KioskCommandBus
+import net.biodiscus.kioskmode.core.controlapi.KioskStatusBoard
 import net.biodiscus.kioskmode.core.settings.KioskSettings
 import net.biodiscus.kioskmode.core.settings.ScreenOrientation
 import net.biodiscus.kioskmode.testing.FakeSettingsRepository
 import net.biodiscus.kioskmode.testing.MainDispatcherRule
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -19,13 +23,15 @@ internal class KioskViewModelTest {
     private val settingsRepository = FakeSettingsRepository(
         KioskSettings(startUrl = "http://dashboard.local", orientation = ScreenOrientation.PORTRAIT),
     )
+    private val commandBus = KioskCommandBus()
+    private val statusBoard = KioskStatusBoard()
     private lateinit var viewModel: KioskViewModel
 
     private val readyState = KioskUiState.Ready("http://dashboard.local", ScreenOrientation.PORTRAIT)
 
     @Before
     fun createViewModel() {
-        viewModel = KioskViewModel(settingsRepository)
+        viewModel = KioskViewModel(settingsRepository, commandBus, statusBoard)
     }
 
     @Test
@@ -105,5 +111,32 @@ internal class KioskViewModelTest {
 
             assertEquals(readyState.copy(isOffline = true, reloadCount = 1), awaitItem())
         }
+    }
+
+    @Test
+    fun `reloads the page when a reload is requested through the control api`() = runTest {
+        viewModel.uiState.test {
+            skipItems(1)
+
+            commandBus.requestReload()
+
+            assertEquals(readyState.copy(isRefreshing = true, reloadCount = 1), awaitItem())
+        }
+    }
+
+    @Test
+    fun `reports the page as online once it has loaded`() = runTest {
+        viewModel.onPageLoaded()
+
+        assertTrue(statusBoard.status.value.isPageOnline)
+    }
+
+    @Test
+    fun `reports the page as offline when it fails to load`() = runTest {
+        viewModel.onPageLoaded()
+
+        viewModel.onPageLoadFailed()
+
+        assertFalse(statusBoard.status.value.isPageOnline)
     }
 }

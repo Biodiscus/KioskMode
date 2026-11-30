@@ -47,6 +47,8 @@ internal class DataStoreSettingsRepositoryTest {
             nightModeStart = LocalTime.of(21, 30),
             nightModeEnd = LocalTime.of(6, 45),
             nightBrightnessPercent = 15,
+            isApiEnabled = true,
+            apiPort = 9090,
         )
 
         repository.save(savedSettings)

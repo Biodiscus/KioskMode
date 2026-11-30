@@ -7,8 +7,10 @@ import java.time.format.DateTimeParseException
 private val TIME_OF_DAY_FORMAT = DateTimeFormatter.ofPattern("HH:mm")
 private val BRIGHTNESS_PERCENT_RANGE = 1..100
 
+internal fun isValidBrightnessPercent(percent: Int): Boolean = percent in BRIGHTNESS_PERCENT_RANGE
+
 internal fun parseBrightnessPercent(text: String): Int? =
-    text.trim().toIntOrNull()?.takeIf { percent -> percent in BRIGHTNESS_PERCENT_RANGE }
+    text.trim().toIntOrNull()?.takeIf(::isValidBrightnessPercent)
 
 internal fun parseDarkDelaySeconds(text: String): Int? =
     text.trim().toIntOrNull()?.takeIf { seconds -> seconds >= 1 }

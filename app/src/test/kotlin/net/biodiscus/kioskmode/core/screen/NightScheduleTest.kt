@@ -1,6 +1,7 @@
 package net.biodiscus.kioskmode.core.screen
 
 import java.time.LocalTime
+import net.biodiscus.kioskmode.core.settings.KioskSettings
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -47,5 +48,19 @@ internal class NightScheduleTest {
     @Test
     fun `is never night when the period has no length`() {
         assertFalse(isNightTime(LocalTime.of(22, 0), nightStart, nightStart))
+    }
+
+    @Test
+    fun `night mode is active at night when it is switched on`() {
+        val settings = KioskSettings(isNightModeEnabled = true, nightModeStart = nightStart, nightModeEnd = nightEnd)
+
+        assertTrue(isNightModeActive(settings, LocalTime.of(23, 0)))
+    }
+
+    @Test
+    fun `night mode is not active at night when it is switched off`() {
+        val settings = KioskSettings(isNightModeEnabled = false, nightModeStart = nightStart, nightModeEnd = nightEnd)
+
+        assertFalse(isNightModeActive(settings, LocalTime.of(23, 0)))
     }
 }

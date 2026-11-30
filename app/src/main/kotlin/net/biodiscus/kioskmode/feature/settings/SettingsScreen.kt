@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import net.biodiscus.kioskmode.R
@@ -32,7 +33,12 @@ import net.biodiscus.kioskmode.core.settings.KioskSettings
 import net.biodiscus.kioskmode.core.settings.ScreenOrientation
 
 @Composable
-internal fun SettingsScreen(settings: KioskSettings, onSave: (KioskSettings) -> Unit, onClose: () -> Unit) {
+internal fun SettingsScreen(
+    settings: KioskSettings,
+    apiToken: String,
+    onSave: (KioskSettings) -> Unit,
+    onClose: () -> Unit,
+) {
     var draft by remember { mutableStateOf(SettingsDraft.from(settings)) }
     val settingsToSave = draft.toSettingsOrNull()
 
@@ -98,6 +104,20 @@ internal fun SettingsScreen(settings: KioskSettings, onSave: (KioskSettings) -> 
             hintResource = R.string.settings_percent_hint,
             keyboardType = KeyboardType.Number,
         )
+        SettingsSwitch(
+            labelResource = R.string.settings_api,
+            isEnabled = draft.isApiEnabled,
+            onEnabledChange = { draft = draft.copy(isApiEnabled = it) },
+        )
+        SettingsTextField(
+            value = draft.apiPort,
+            onValueChange = { draft = draft.copy(apiPort = it) },
+            labelResource = R.string.settings_api_port,
+            isValid = draft.isApiPortValid,
+            hintResource = R.string.settings_api_port_hint,
+            keyboardType = KeyboardType.Number,
+        )
+        ApiToken(apiToken)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(
                 onClick = { if (settingsToSave != null) onSave(settingsToSave) },
@@ -108,6 +128,12 @@ internal fun SettingsScreen(settings: KioskSettings, onSave: (KioskSettings) -> 
             TextButton(onClick = onClose) { Text(stringResource(R.string.cancel)) }
         }
     }
+}
+
+@Composable
+private fun ApiToken(token: String) {
+    Text(text = stringResource(R.string.settings_api_token), style = MaterialTheme.typography.titleMedium)
+    Text(text = token, fontFamily = FontFamily.Monospace)
 }
 
 @Composable
