@@ -1,4 +1,4 @@
-package com.example.kioskmode
+package net.biodiscus.kioskmode
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity

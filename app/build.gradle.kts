@@ -4,13 +4,13 @@ plugins {
 }
 
 android {
-    namespace = "com.example.kioskmode"
+    namespace = "net.biodiscus.kioskmode"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.example.kioskmode"
+        applicationId = "net.biodiscus.kioskmode"
         minSdk = 26
         targetSdk = 37
         versionCode = 1

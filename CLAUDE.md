@@ -2,6 +2,9 @@
 
 An Android APK that sets up kiosk mode: the device opens a given URL and stays on it.
 
+**Tablet only.** Don't design for phones or other form factors: no phone layouts, no foldable or watch support,
+no compact-width handling. Assume a tablet-sized screen.
+
 ## Working rules
 
 - **Never commit or push.** Edit files only; the user reviews, commits and pushes. When a commit message would
