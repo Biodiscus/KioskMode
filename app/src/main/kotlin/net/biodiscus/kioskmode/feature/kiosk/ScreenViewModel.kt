@@ -14,11 +14,15 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import net.biodiscus.kioskmode.core.presence.PresenceDetector
 import net.biodiscus.kioskmode.core.screen.isNightTime
 import net.biodiscus.kioskmode.core.settings.KioskSettings
 import net.biodiscus.kioskmode.core.settings.SettingsRepository
@@ -31,9 +35,11 @@ private val CLOCK_CHECK_INTERVAL = 1.minutes
 internal class ScreenViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val clock: Clock,
+    private val presenceDetector: PresenceDetector,
 ) : ViewModel() {
 
     private val isDark = MutableStateFlow(false)
+    private val isCameraPermissionGranted = MutableStateFlow(false)
     private var idleTimerJob: Job? = null
 
     val uiState: StateFlow<ScreenUiState> =
@@ -46,11 +52,32 @@ internal class ScreenViewModel @Inject constructor(
 
     init {
         restartIdleTimer()
+        wakeOnFaceSightings()
     }
 
-    fun onTouch() {
+    fun onTouch() = wakeUp()
+
+    fun onCameraPermissionChanged(isGranted: Boolean) {
+        isCameraPermissionGranted.value = isGranted
+    }
+
+    private fun wakeUp() {
         isDark.value = false
         restartIdleTimer()
+    }
+
+    private fun wakeOnFaceSightings() {
+        viewModelScope.launch {
+            isPresenceActive().collectLatest { isActive ->
+                if (isActive) presenceDetector.faceSightings().collect { wakeUp() }
+            }
+        }
+    }
+
+    private fun isPresenceActive(): Flow<Boolean> {
+        val isPresenceEnabled = settingsRepository.settings.map { settings -> settings.isPresenceEnabled }
+        return combine(isPresenceEnabled, isCameraPermissionGranted) { isEnabled, isGranted -> isEnabled && isGranted }
+            .distinctUntilChanged()
     }
 
     private fun restartIdleTimer() {

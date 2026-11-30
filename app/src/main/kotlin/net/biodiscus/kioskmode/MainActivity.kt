@@ -1,11 +1,14 @@
 package net.biodiscus.kioskmode
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.MotionEvent
 import android.view.WindowManager
 import android.webkit.CookieManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.material3.MaterialTheme
 import androidx.core.view.WindowCompat
@@ -28,11 +31,17 @@ class MainActivity : ComponentActivity() {
     private val settingsViewModel: SettingsViewModel by viewModels()
     private val screenViewModel: ScreenViewModel by viewModels()
 
+    private val cameraPermissionRequest =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
+            screenViewModel.onCameraPermissionChanged(isGranted)
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         kioskLockdown.lockDown(this)
+        requestCameraPermissionIfMissing()
         setContent {
             MaterialTheme {
                 KioskApp(kioskViewModel, settingsViewModel, screenViewModel)
@@ -53,6 +62,12 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         CookieManager.getInstance().flush()
+    }
+
+    private fun requestCameraPermissionIfMissing() {
+        val isGranted = checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+        screenViewModel.onCameraPermissionChanged(isGranted)
+        if (!isGranted) cameraPermissionRequest.launch(Manifest.permission.CAMERA)
     }
 
     private fun hideSystemBars() {

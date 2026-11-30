@@ -1,6 +1,7 @@
 package net.biodiscus.kioskmode.core.admin
 
 import android.app.Activity
+import android.Manifest
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Context
@@ -19,6 +20,7 @@ internal class KioskLockdown @Inject constructor(
         if (!devicePolicyManager.isDeviceOwnerApp(context.packageName)) return
 
         allowLockTaskForThisApp()
+        grantCameraPermission()
         hideAllSystemNavigation()
         disableLockScreen()
         becomeHomeApp(activity.componentName)
@@ -27,6 +29,16 @@ internal class KioskLockdown @Inject constructor(
 
     private fun allowLockTaskForThisApp() {
         devicePolicyManager.setLockTaskPackages(adminComponent, arrayOf(context.packageName))
+    }
+
+    private fun grantCameraPermission() {
+        val isGranted = devicePolicyManager.setPermissionGrantState(
+            adminComponent,
+            context.packageName,
+            Manifest.permission.CAMERA,
+            DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED,
+        )
+        check(isGranted) { "The camera permission could not be granted" }
     }
 
     private fun hideAllSystemNavigation() {

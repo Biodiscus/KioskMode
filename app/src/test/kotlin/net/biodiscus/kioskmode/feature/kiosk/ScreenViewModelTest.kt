@@ -6,10 +6,13 @@ import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
 import net.biodiscus.kioskmode.core.settings.KioskSettings
+import net.biodiscus.kioskmode.testing.FakePresenceDetector
 import net.biodiscus.kioskmode.testing.FakeSettingsRepository
 import net.biodiscus.kioskmode.testing.MainDispatcherRule
 import net.biodiscus.kioskmode.testing.MutableClock
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -28,8 +31,13 @@ internal class ScreenViewModelTest {
     )
     private val settingsRepository = FakeSettingsRepository(settings)
     private val clock = MutableClock(LocalTime.of(12, 0))
+    private val presenceDetector = FakePresenceDetector()
 
-    private fun createViewModel() = ScreenViewModel(settingsRepository, clock)
+    private fun createViewModel(isCameraPermissionGranted: Boolean = true): ScreenViewModel {
+        val viewModel = ScreenViewModel(settingsRepository, clock, presenceDetector)
+        viewModel.onCameraPermissionChanged(isCameraPermissionGranted)
+        return viewModel
+    }
 
     @Test
     fun `is awake at the daytime brightness during the day`() = runTest {
@@ -118,5 +126,83 @@ internal class ScreenViewModelTest {
 
             expectNoEvents()
         }
+    }
+
+    @Test
+    fun `wakes up when a face is seen`() = runTest {
+        val viewModel = createViewModel()
+        viewModel.uiState.test {
+            skipItems(1)
+            advanceTimeBy(5.minutes)
+            skipItems(1)
+
+            presenceDetector.seeFace()
+
+            assertEquals(ScreenUiState(isDark = false, brightnessPercent = 80), awaitItem())
+        }
+    }
+
+    @Test
+    fun `starts counting the dark delay again after a face is seen`() = runTest {
+        val viewModel = createViewModel()
+        viewModel.uiState.test {
+            skipItems(1)
+            advanceTimeBy(4.minutes)
+
+            presenceDetector.seeFace()
+            advanceTimeBy(4.minutes)
+
+            expectNoEvents()
+        }
+    }
+
+    @Test
+    fun `turns the camera on when presence is enabled`() = runTest {
+        createViewModel()
+
+        assertTrue(presenceDetector.isCameraOn)
+    }
+
+    @Test
+    fun `keeps the camera off while the camera permission is missing`() = runTest {
+        createViewModel(isCameraPermissionGranted = false)
+
+        assertFalse(presenceDetector.isCameraOn)
+    }
+
+    @Test
+    fun `turns the camera on when the camera permission is granted later`() = runTest {
+        val viewModel = createViewModel(isCameraPermissionGranted = false)
+
+        viewModel.onCameraPermissionChanged(isGranted = true)
+
+        assertTrue(presenceDetector.isCameraOn)
+    }
+
+    @Test
+    fun `keeps the camera off when presence is disabled`() = runTest {
+        settingsRepository.save(settings.copy(isPresenceEnabled = false))
+
+        createViewModel()
+
+        assertFalse(presenceDetector.isCameraOn)
+    }
+
+    @Test
+    fun `turns the camera off when presence is switched off`() = runTest {
+        createViewModel()
+
+        settingsRepository.save(settings.copy(isPresenceEnabled = false))
+
+        assertFalse(presenceDetector.isCameraOn)
+    }
+
+    @Test
+    fun `keeps the camera on when other settings change`() = runTest {
+        createViewModel()
+
+        settingsRepository.save(settings.copy(brightnessPercent = 50))
+
+        assertTrue(presenceDetector.isCameraOn)
     }
 }

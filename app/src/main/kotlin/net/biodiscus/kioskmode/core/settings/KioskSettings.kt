@@ -12,6 +12,7 @@ internal data class KioskSettings(
     val orientation: ScreenOrientation = ScreenOrientation.LANDSCAPE,
     val brightnessPercent: Int = 80,
     val darkDelaySeconds: Int = 10,
+    val isPresenceEnabled: Boolean = true,
     val isNightModeEnabled: Boolean = true,
     val nightModeStart: LocalTime = LocalTime.of(22, 0),
     val nightModeEnd: LocalTime = LocalTime.of(7, 0),

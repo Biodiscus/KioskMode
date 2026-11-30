@@ -19,7 +19,8 @@
     <string name="settings_brightness">Brightness</string>
     <string name="settings_percent_hint">1 to 100 percent</string>
     <string name="settings_dark_delay">Go dark after (seconds)</string>
-    <string name="settings_dark_delay_hint">Seconds without a touch, at least 1</string>
+    <string name="settings_dark_delay_hint">Seconds without a touch or a face, at least 1</string>
+    <string name="settings_presence">Wake when someone is in front of the tablet</string>
     <string name="settings_night_mode">Night mode</string>
     <string name="settings_night_mode_start">Night mode starts</string>
     <string name="settings_night_mode_end">Night mode ends</string>

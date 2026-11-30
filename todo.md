@@ -45,3 +45,20 @@ Not tested yet. The code is in `feature/kiosk/ScreenViewModel.kt`, `DarkOverlay.
    camera keeps running while it is dark (needed for step 6). If it is still too bright, there is no lower
    brightness to try, the overlay can't do more.
 7. Restart the app. The new settings are kept.
+
+## Verify step 6 (presence wake) on the tablet
+
+Not tested yet. The code is in `core/presence/` and `feature/kiosk/ScreenViewModel.kt`.
+
+Before you start: the camera permission. As device owner the app grants it itself. On an install that is not device
+owner the app asks with the normal Android dialog at start. Allow it. If the dialog doesn't show (lock task mode may
+block it), make the app device owner instead.
+
+1. With "Wake when someone is in front of the tablet" on, the camera indicator dot shows.
+2. Let the screen go dark (touch nothing, no face). The camera dot stays on while it is dark.
+3. Look at the tablet: the screen wakes without a touch.
+4. Keep looking at it: the screen stays awake past "Go dark after". Look away: it goes dark after that delay.
+5. Walk past without facing the tablet: the screen should stay dark.
+6. Switch the option off and Save: the camera dot goes away and only touch wakes the screen.
+7. Check the tablet doesn't get warm and the dashboard stays smooth while the camera runs. If it does, raise
+   `ANALYSIS_INTERVAL` in `CameraPresenceDetector.kt`.

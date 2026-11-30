@@ -64,7 +64,13 @@ internal fun SettingsScreen(settings: KioskSettings, onSave: (KioskSettings) -> 
             hintResource = R.string.settings_dark_delay_hint,
             keyboardType = KeyboardType.Number,
         )
-        NightModeSwitch(
+        SettingsSwitch(
+            labelResource = R.string.settings_presence,
+            isEnabled = draft.isPresenceEnabled,
+            onEnabledChange = { draft = draft.copy(isPresenceEnabled = it) },
+        )
+        SettingsSwitch(
+            labelResource = R.string.settings_night_mode,
             isEnabled = draft.isNightModeEnabled,
             onEnabledChange = { draft = draft.copy(isNightModeEnabled = it) },
         )
@@ -126,13 +132,13 @@ private fun SettingsTextField(
 }
 
 @Composable
-private fun NightModeSwitch(isEnabled: Boolean, onEnabledChange: (Boolean) -> Unit) {
+private fun SettingsSwitch(@StringRes labelResource: Int, isEnabled: Boolean, onEnabledChange: (Boolean) -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text = stringResource(R.string.settings_night_mode), style = MaterialTheme.typography.titleMedium)
+        Text(text = stringResource(labelResource), style = MaterialTheme.typography.titleMedium)
         Switch(checked = isEnabled, onCheckedChange = onEnabledChange)
     }
 }

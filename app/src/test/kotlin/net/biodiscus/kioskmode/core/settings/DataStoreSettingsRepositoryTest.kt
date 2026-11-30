@@ -42,6 +42,7 @@ internal class DataStoreSettingsRepositoryTest {
             orientation = ScreenOrientation.PORTRAIT,
             brightnessPercent = 70,
             darkDelaySeconds = 10,
+            isPresenceEnabled = false,
             isNightModeEnabled = false,
             nightModeStart = LocalTime.of(21, 30),
             nightModeEnd = LocalTime.of(6, 45),

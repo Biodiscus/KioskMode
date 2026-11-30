@@ -23,6 +23,7 @@ internal class DataStoreSettingsRepository @Inject constructor(
             preferences[ORIENTATION_KEY] = settings.orientation.name
             preferences[BRIGHTNESS_PERCENT_KEY] = settings.brightnessPercent
             preferences[DARK_DELAY_SECONDS_KEY] = settings.darkDelaySeconds
+            preferences[PRESENCE_ENABLED_KEY] = settings.isPresenceEnabled
             preferences[NIGHT_MODE_ENABLED_KEY] = settings.isNightModeEnabled
             preferences[NIGHT_MODE_START_KEY] = settings.nightModeStart.toString()
             preferences[NIGHT_MODE_END_KEY] = settings.nightModeEnd.toString()
@@ -40,6 +41,7 @@ internal class DataStoreSettingsRepository @Inject constructor(
             orientation = storedOrientation?.let(ScreenOrientation::valueOf) ?: defaults.orientation,
             brightnessPercent = preferences[BRIGHTNESS_PERCENT_KEY] ?: defaults.brightnessPercent,
             darkDelaySeconds = preferences[DARK_DELAY_SECONDS_KEY] ?: defaults.darkDelaySeconds,
+            isPresenceEnabled = preferences[PRESENCE_ENABLED_KEY] ?: defaults.isPresenceEnabled,
             isNightModeEnabled = preferences[NIGHT_MODE_ENABLED_KEY] ?: defaults.isNightModeEnabled,
             nightModeStart = storedNightModeStart?.let(LocalTime::parse) ?: defaults.nightModeStart,
             nightModeEnd = storedNightModeEnd?.let(LocalTime::parse) ?: defaults.nightModeEnd,
@@ -52,6 +54,7 @@ internal class DataStoreSettingsRepository @Inject constructor(
         val ORIENTATION_KEY = stringPreferencesKey("orientation")
         val BRIGHTNESS_PERCENT_KEY = intPreferencesKey("brightness_percent")
         val DARK_DELAY_SECONDS_KEY = intPreferencesKey("dark_delay_seconds")
+        val PRESENCE_ENABLED_KEY = booleanPreferencesKey("presence_enabled")
         val NIGHT_MODE_ENABLED_KEY = booleanPreferencesKey("night_mode_enabled")
         val NIGHT_MODE_START_KEY = stringPreferencesKey("night_mode_start")
         val NIGHT_MODE_END_KEY = stringPreferencesKey("night_mode_end")
