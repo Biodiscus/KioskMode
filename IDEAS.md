@@ -15,7 +15,7 @@ stays on it. Built for my own tablet(s), for example a wall-mounted Home Assista
 | Dashboard URL | Plain HTTP is fine (local network), so cleartext traffic is allowed |
 | Presence detection | Face detection (ML Kit) behind a `PresenceDetector` interface |
 | Dependency injection | Hilt |
-| Minimum Android version | Decided later, at least what CameraX, ML Kit and lock task features need |
+| Minimum Android version | Android 12 (API 31), the version the tablet (Lenovo TB328FU) runs |
 
 ## v1 scope
 
@@ -128,11 +128,6 @@ net.biodiscus.kioskmode
 ```
 
 The control API adds `core/controlapi`, see [HA_IDEAS.md](HA_IDEAS.md).
-
-## Open questions
-
-- **Minimum Android version**: decided later. Lock task features (`setLockTaskFeatures`) need Android 9 (API 28),
-  which will probably be the floor anyway. The tablet's version settles it.
 
 ## Suggested build order
 
