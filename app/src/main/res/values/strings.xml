@@ -3,4 +3,20 @@
     <string name="app_name">Kiosk Mode</string>
     <string name="offline_title">Offline</string>
     <string name="offline_message">The dashboard can\'t be reached. Pull down to try again.</string>
+    <string name="cancel">Cancel</string>
+    <string name="pin_label">PIN</string>
+    <string name="pin_confirmation_label">Repeat PIN</string>
+    <string name="pin_setup_title">Choose a PIN</string>
+    <string name="pin_setup_message">The PIN protects the settings. Use %1$d to %2$d digits.</string>
+    <string name="pin_setup_save">Save PIN</string>
+    <string name="pin_prompt_title">Enter PIN</string>
+    <string name="pin_prompt_wrong">Wrong PIN</string>
+    <string name="pin_prompt_unlock">Unlock</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_start_url">Start URL</string>
+    <string name="settings_start_url_hint">Starts with http:// or https://</string>
+    <string name="settings_orientation">Screen orientation</string>
+    <string name="settings_save">Save</string>
+    <string name="orientation_landscape">Landscape</string>
+    <string name="orientation_portrait">Portrait</string>
 </resources>

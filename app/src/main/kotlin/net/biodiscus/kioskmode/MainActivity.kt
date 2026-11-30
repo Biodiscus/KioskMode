@@ -6,32 +6,31 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.getValue
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
-import net.biodiscus.kioskmode.feature.kiosk.KioskScreen
+import javax.inject.Inject
+import net.biodiscus.kioskmode.core.admin.KioskLockdown
 import net.biodiscus.kioskmode.feature.kiosk.KioskViewModel
+import net.biodiscus.kioskmode.feature.settings.SettingsViewModel
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
+    @Inject
+    internal lateinit var kioskLockdown: KioskLockdown
+
     private val kioskViewModel: KioskViewModel by viewModels()
+    private val settingsViewModel: SettingsViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
+        kioskLockdown.lockDown(this)
         setContent {
-            val uiState by kioskViewModel.uiState.collectAsStateWithLifecycle()
             MaterialTheme {
-                KioskScreen(
-                    uiState = uiState,
-                    onRefresh = kioskViewModel::onRefresh,
-                    onPageLoaded = kioskViewModel::onPageLoaded,
-                    onPageLoadFailed = kioskViewModel::onPageLoadFailed,
-                )
+                KioskApp(kioskViewModel, settingsViewModel)
             }
         }
     }
