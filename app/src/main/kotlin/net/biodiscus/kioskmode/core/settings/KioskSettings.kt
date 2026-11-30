@@ -10,6 +10,6 @@ internal data class KioskSettings(
     val orientation: ScreenOrientation = ScreenOrientation.LANDSCAPE,
 ) {
     companion object {
-        const val DEFAULT_START_URL = "https://home.tarwelaan.nl"
+        const val DEFAULT_START_URL = "https://home.tarwelaan.nl/dashboard-kiosk/default_view?kiosk"
     }
 }

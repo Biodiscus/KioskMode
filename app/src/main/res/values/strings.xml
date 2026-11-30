@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Kiosk Mode</string>
+    <string name="offline_title">Offline</string>
+    <string name="offline_message">The dashboard can\'t be reached. Pull down to try again.</string>
 </resources>

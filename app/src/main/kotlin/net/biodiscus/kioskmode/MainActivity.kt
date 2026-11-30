@@ -26,7 +26,12 @@ class MainActivity : ComponentActivity() {
         setContent {
             val uiState by kioskViewModel.uiState.collectAsStateWithLifecycle()
             MaterialTheme {
-                KioskScreen(uiState)
+                KioskScreen(
+                    uiState = uiState,
+                    onRefresh = kioskViewModel::onRefresh,
+                    onPageLoaded = kioskViewModel::onPageLoaded,
+                    onPageLoadFailed = kioskViewModel::onPageLoadFailed,
+                )
             }
         }
     }

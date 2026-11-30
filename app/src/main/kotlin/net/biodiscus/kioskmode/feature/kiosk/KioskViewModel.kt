@@ -4,10 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import net.biodiscus.kioskmode.core.settings.KioskSettings
 import net.biodiscus.kioskmode.core.settings.SettingsRepository
 
@@ -18,14 +20,39 @@ internal class KioskViewModel @Inject constructor(
     settingsRepository: SettingsRepository,
 ) : ViewModel() {
 
-    val uiState: StateFlow<KioskUiState> = settingsRepository.settings
-        .map(::toReadyState)
+    private val pageState = MutableStateFlow(PageState())
+
+    val uiState: StateFlow<KioskUiState> = combine(settingsRepository.settings, pageState, ::toReadyState)
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
             initialValue = KioskUiState.Loading,
         )
 
-    private fun toReadyState(settings: KioskSettings): KioskUiState =
-        KioskUiState.Ready(startUrl = settings.startUrl, orientation = settings.orientation)
+    fun onRefresh() {
+        pageState.update { it.copy(isRefreshing = true, reloadCount = it.reloadCount + 1) }
+    }
+
+    fun onPageLoaded() {
+        pageState.update { it.copy(isOffline = false, isRefreshing = false) }
+    }
+
+    fun onPageLoadFailed() {
+        pageState.update { it.copy(isOffline = true, isRefreshing = false) }
+    }
+
+    private fun toReadyState(settings: KioskSettings, pageState: PageState): KioskUiState =
+        KioskUiState.Ready(
+            startUrl = settings.startUrl,
+            orientation = settings.orientation,
+            isOffline = pageState.isOffline,
+            isRefreshing = pageState.isRefreshing,
+            reloadCount = pageState.reloadCount,
+        )
+
+    private data class PageState(
+        val isOffline: Boolean = false,
+        val isRefreshing: Boolean = false,
+        val reloadCount: Int = 0,
+    )
 }

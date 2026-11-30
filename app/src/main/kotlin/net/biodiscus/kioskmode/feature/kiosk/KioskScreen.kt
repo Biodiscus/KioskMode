@@ -1,7 +1,9 @@
 package net.biodiscus.kioskmode.feature.kiosk
 
-import android.content.Context
+import android.graphics.Bitmap
 import android.webkit.RenderProcessGoneDetail
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.LocalActivity
@@ -18,12 +20,18 @@ import androidx.compose.ui.viewinterop.AndroidView
 import net.biodiscus.kioskmode.core.settings.ScreenOrientation
 
 @Composable
-internal fun KioskScreen(uiState: KioskUiState) {
+internal fun KioskScreen(
+    uiState: KioskUiState,
+    onRefresh: () -> Unit,
+    onPageLoaded: () -> Unit,
+    onPageLoadFailed: () -> Unit,
+) {
     when (uiState) {
         KioskUiState.Loading -> Unit
         is KioskUiState.Ready -> {
             LockOrientation(uiState.orientation)
-            KioskWebView(uiState.startUrl)
+            KioskWebView(uiState, onRefresh, onPageLoaded, onPageLoadFailed)
+            if (uiState.isOffline) OfflineScreen(uiState.isRefreshing, onRefresh)
         }
     }
 }
@@ -37,30 +45,54 @@ private fun LockOrientation(orientation: ScreenOrientation) {
 }
 
 @Composable
-private fun KioskWebView(startUrl: String) {
+private fun KioskWebView(
+    uiState: KioskUiState.Ready,
+    onRefresh: () -> Unit,
+    onPageLoaded: () -> Unit,
+    onPageLoadFailed: () -> Unit,
+) {
     var recoveryCount by remember { mutableIntStateOf(0) }
 
-    key(startUrl, recoveryCount) {
+    key(uiState.startUrl, uiState.reloadCount, recoveryCount) {
         AndroidView(
-            factory = { context -> createWebView(context, startUrl, onRenderProcessGone = { recoveryCount++ }) },
-            onRelease = WebView::destroy,
+            factory = { context ->
+                val client = KioskWebViewClient(
+                    onRenderProcessGone = { recoveryCount++ },
+                    onPageLoaded = onPageLoaded,
+                    onPageLoadFailed = onPageLoadFailed,
+                )
+                val webView = RefreshableWebView(context, client, onRefresh)
+                webView.loadUrl(uiState.startUrl)
+                webView
+            },
+            update = { webView -> webView.isRefreshing = uiState.isRefreshing },
+            onRelease = RefreshableWebView::destroy,
             modifier = Modifier.fillMaxSize(),
         )
     }
 }
 
-private fun createWebView(context: Context, startUrl: String, onRenderProcessGone: () -> Unit): WebView {
-    val webView = WebView(context)
-    webView.settings.javaScriptEnabled = true
-    webView.settings.domStorageEnabled = true
-    webView.webViewClient = RenderRecoveryWebViewClient(onRenderProcessGone)
-    webView.loadUrl(startUrl)
-    return webView
-}
-
-private class RenderRecoveryWebViewClient(
+private class KioskWebViewClient(
     private val onRenderProcessGone: () -> Unit,
+    private val onPageLoaded: () -> Unit,
+    private val onPageLoadFailed: () -> Unit,
 ) : WebViewClient() {
+
+    private var hasMainFrameFailed = false
+
+    override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
+        hasMainFrameFailed = false
+    }
+
+    override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+        if (!request.isForMainFrame) return
+        hasMainFrameFailed = true
+        onPageLoadFailed()
+    }
+
+    override fun onPageFinished(view: WebView, url: String) {
+        if (!hasMainFrameFailed) onPageLoaded()
+    }
 
     override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
         onRenderProcessGone()

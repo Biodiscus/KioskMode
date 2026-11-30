@@ -8,5 +8,8 @@ internal sealed interface KioskUiState {
     data class Ready(
         val startUrl: String,
         val orientation: ScreenOrientation,
+        val isOffline: Boolean = false,
+        val isRefreshing: Boolean = false,
+        val reloadCount: Int = 0,
     ) : KioskUiState
 }

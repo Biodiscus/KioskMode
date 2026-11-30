@@ -25,8 +25,8 @@ stays on it. Built for my own tablet(s), for example a wall-mounted Home Assista
    The lock screen is switched off, so a reboot never ends on a screen the kiosk can't get past.
 3. **Settings behind a PIN**: start URL, screen options, presence options. Opened by a hidden gesture (for example 5 taps in a corner).
    The first launch asks for a new PIN before anything else.
-4. **Auto-reload on error / offline**: when the page fails to load, show a simple "offline" screen and retry until
-   it works. Reload as soon as the network comes back.
+4. **Offline screen and pull to refresh**: when the page fails to load, show a simple "offline" screen. Pulling
+   down reloads the page, on the dashboard and on the offline screen. There is no automatic retry.
 5. **Screen control**: keep the screen on, set brightness, dim or blank after N minutes idle and wake on touch,
    plus a night mode on a daily schedule (lower brightness).
 6. **Presence wake**: the front camera looks for a face in front of the tablet. The screen goes dark when
@@ -104,8 +104,8 @@ Fully Kiosk features I left out on purpose. Each one is small enough to add when
   There is no extra crash handling: the system restarts the Home app. I'll check that once on the tablet.
 - **Settings entry**: gesture, then PIN, then settings. This stays inside the app, so lock task mode doesn't need
   to be left to change the URL. A separate "exit kiosk" action calls `stopLockTask` for maintenance.
-- **Offline handling**: `WebViewClient.onReceivedError` for the main frame shows the offline screen and starts
-  retries with a growing delay. A `ConnectivityManager` network callback triggers an immediate retry.
+- **Offline handling**: `WebViewClient.onReceivedError` for the main frame shows the offline screen. Pull to
+  refresh recreates the `WebView` and loads the page again.
 - **Screen**: `FLAG_KEEP_SCREEN_ON`, brightness through window attributes, and a dark overlay. The overlay is
   shown by the idle timer or when presence is lost, and removed by a touch or when presence returns.
 - **Screen and page actions**: the UI is not the only caller. Wake, go dark, set brightness, reload and load URL
@@ -122,7 +122,6 @@ net.biodiscus.kioskmode
 └── core/
     ├── admin           DeviceAdminReceiver, lock task setup
     ├── settings        stored settings (URL, screen and presence options)
-    ├── network         connectivity monitoring
     ├── presence        camera frames, PresenceDetector, ML Kit face detector
     └── di              Hilt modules
 ```
@@ -133,10 +132,11 @@ The control API adds `core/controlapi`, see [HA_IDEAS.md](HA_IDEAS.md).
 
 1. Hilt, settings storage, and a kiosk screen that loads the URL full screen and keeps the login (storage,
    cookies, orientation, renderer recovery).
-2. Offline screen with retry and network-triggered reload.
+2. Offline screen and pull to refresh.
 3. Device admin receiver and lock task mode (needs verifying on the real tablet).
 4. PIN setup on first run, and the PIN-protected settings screen with the hidden gesture.
 5. Keep-awake, brightness, the dark overlay with idle timer, and the night schedule.
 6. Face detection with the camera, driving the same overlay (verify on the tablet that the camera keeps
    running while it is dark).
 7. The Home Assistant control API, see [HA_IDEAS.md](HA_IDEAS.md).
+8. Check why Home Assistant shows as white while it's night

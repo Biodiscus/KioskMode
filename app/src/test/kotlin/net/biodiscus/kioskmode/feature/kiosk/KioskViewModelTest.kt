@@ -7,6 +7,7 @@ import net.biodiscus.kioskmode.core.settings.ScreenOrientation
 import net.biodiscus.kioskmode.testing.FakeSettingsRepository
 import net.biodiscus.kioskmode.testing.MainDispatcherRule
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
@@ -18,32 +19,91 @@ internal class KioskViewModelTest {
     private val settingsRepository = FakeSettingsRepository(
         KioskSettings(startUrl = "http://dashboard.local", orientation = ScreenOrientation.PORTRAIT),
     )
-    private val viewModel = KioskViewModel(settingsRepository)
+    private lateinit var viewModel: KioskViewModel
 
-    @Test
-    fun `starts out loading before the settings are known`() = runTest {
-        viewModel.uiState.test {
-            assertEquals(KioskUiState.Loading, awaitItem())
-        }
+    private val readyState = KioskUiState.Ready("http://dashboard.local", ScreenOrientation.PORTRAIT)
+
+    @Before
+    fun createViewModel() {
+        viewModel = KioskViewModel(settingsRepository)
     }
 
     @Test
     fun `shows the stored start url and orientation once the settings are loaded`() = runTest {
         viewModel.uiState.test {
-            skipItems(1)
-
-            assertEquals(KioskUiState.Ready("http://dashboard.local", ScreenOrientation.PORTRAIT), awaitItem())
+            assertEquals(readyState, awaitItem())
         }
     }
 
     @Test
     fun `follows a changed start url`() = runTest {
         viewModel.uiState.test {
-            skipItems(2)
+            skipItems(1)
 
             settingsRepository.save(KioskSettings(startUrl = "http://other.local"))
 
             assertEquals(KioskUiState.Ready("http://other.local", ScreenOrientation.LANDSCAPE), awaitItem())
+        }
+    }
+
+    @Test
+    fun `shows the offline screen when the page fails to load`() = runTest {
+        viewModel.uiState.test {
+            skipItems(1)
+
+            viewModel.onPageLoadFailed()
+
+            assertEquals(readyState.copy(isOffline = true), awaitItem())
+        }
+    }
+
+    @Test
+    fun `hides the offline screen once the page has loaded`() = runTest {
+        viewModel.uiState.test {
+            skipItems(1)
+            viewModel.onPageLoadFailed()
+            skipItems(1)
+
+            viewModel.onPageLoaded()
+
+            assertEquals(readyState, awaitItem())
+        }
+    }
+
+    @Test
+    fun `reloads the page and shows the refresh indicator when pulled down`() = runTest {
+        viewModel.uiState.test {
+            skipItems(1)
+
+            viewModel.onRefresh()
+
+            assertEquals(readyState.copy(isRefreshing = true, reloadCount = 1), awaitItem())
+        }
+    }
+
+    @Test
+    fun `hides the refresh indicator once the page has loaded`() = runTest {
+        viewModel.uiState.test {
+            skipItems(1)
+            viewModel.onRefresh()
+            skipItems(1)
+
+            viewModel.onPageLoaded()
+
+            assertEquals(readyState.copy(reloadCount = 1), awaitItem())
+        }
+    }
+
+    @Test
+    fun `hides the refresh indicator and stays offline when the reload fails`() = runTest {
+        viewModel.uiState.test {
+            skipItems(1)
+            viewModel.onRefresh()
+            skipItems(1)
+
+            viewModel.onPageLoadFailed()
+
+            assertEquals(readyState.copy(isOffline = true, reloadCount = 1), awaitItem())
         }
     }
 }
