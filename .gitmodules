@@ -1,0 +1,6 @@
+[submodule "third_party/claude_skills"]
+	path = third_party/claude_skills
+	url = ssh://git@glitter.internal.tarwelaan.nl:32522/biodiscus/claude_skills.git
+[submodule ".claude/skills/claude-android-skill"]
+	path = .claude/skills/claude-android-skill
+	url = https://github.com/dpconde/claude-android-skill.git
