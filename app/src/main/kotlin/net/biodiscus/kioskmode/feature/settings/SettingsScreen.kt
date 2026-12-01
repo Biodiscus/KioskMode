@@ -36,6 +36,7 @@ import net.biodiscus.kioskmode.core.settings.ScreenOrientation
 internal fun SettingsScreen(
     settings: KioskSettings,
     apiToken: String,
+    ipAddress: String?,
     onSave: (KioskSettings) -> Unit,
     onClose: () -> Unit,
 ) {
@@ -117,6 +118,7 @@ internal fun SettingsScreen(
             hintResource = R.string.settings_api_port_hint,
             keyboardType = KeyboardType.Number,
         )
+        TabletAddress(ipAddress)
         ApiToken(apiToken)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(
@@ -128,6 +130,12 @@ internal fun SettingsScreen(
             TextButton(onClick = onClose) { Text(stringResource(R.string.cancel)) }
         }
     }
+}
+
+@Composable
+private fun TabletAddress(ipAddress: String?) {
+    Text(text = stringResource(R.string.settings_ip_address), style = MaterialTheme.typography.titleMedium)
+    Text(text = ipAddress ?: stringResource(R.string.settings_ip_address_unknown), fontFamily = FontFamily.Monospace)
 }
 
 @Composable

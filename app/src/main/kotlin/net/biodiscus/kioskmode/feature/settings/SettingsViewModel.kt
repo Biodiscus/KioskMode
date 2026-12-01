@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import net.biodiscus.kioskmode.core.network.DeviceAddressProvider
 import net.biodiscus.kioskmode.core.pin.PinRepository
 import net.biodiscus.kioskmode.core.settings.ApiTokenRepository
 import net.biodiscus.kioskmode.core.settings.KioskSettings
@@ -22,6 +23,7 @@ internal class SettingsViewModel @Inject constructor(
     private val pinRepository: PinRepository,
     private val settingsRepository: SettingsRepository,
     private val apiTokenRepository: ApiTokenRepository,
+    private val deviceAddressProvider: DeviceAddressProvider,
 ) : ViewModel() {
 
     private val access = MutableStateFlow<Access>(Access.Closed)
@@ -46,7 +48,7 @@ internal class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             val isPinCorrect = pinRepository.isCorrect(pin)
             access.value = if (isPinCorrect) {
-                Access.Granted(apiTokenRepository.getToken())
+                Access.Granted(apiTokenRepository.getToken(), deviceAddressProvider.findIpAddress())
             } else {
                 Access.AskingForPin(isPinWrong = true)
             }
@@ -69,7 +71,7 @@ internal class SettingsViewModel @Inject constructor(
         return when (access) {
             Access.Closed -> SettingsUiState.Closed
             is Access.AskingForPin -> SettingsUiState.AskingForPin(access.isPinWrong)
-            is Access.Granted -> SettingsUiState.Editing(settings, access.apiToken)
+            is Access.Granted -> SettingsUiState.Editing(settings, access.apiToken, access.ipAddress)
         }
     }
 
@@ -78,6 +80,6 @@ internal class SettingsViewModel @Inject constructor(
 
         data class AskingForPin(val isPinWrong: Boolean) : Access
 
-        data class Granted(val apiToken: String) : Access
+        data class Granted(val apiToken: String, val ipAddress: String?) : Access
     }
 }

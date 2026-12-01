@@ -27,7 +27,8 @@ class MainActivity : ComponentActivity() {
     internal lateinit var kioskLockdown: KioskLockdown
 
     private val kioskViewModel: KioskViewModel by viewModels()
-    private val settingsViewModel: SettingsViewModel by viewModels()
+    private val
+            settingsViewModel: SettingsViewModel by viewModels()
     private val screenViewModel: ScreenViewModel by viewModels()
 
     private val cameraPermissionRequest =

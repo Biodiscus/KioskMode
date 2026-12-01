@@ -68,6 +68,7 @@ private fun SettingsOverlay(state: SettingsUiState, settingsViewModel: SettingsV
         is SettingsUiState.Editing -> SettingsScreen(
             settings = state.settings,
             apiToken = state.apiToken,
+            ipAddress = state.ipAddress,
             onSave = settingsViewModel::onSettingsSaved,
             onClose = settingsViewModel::onSettingsClosed,
         )

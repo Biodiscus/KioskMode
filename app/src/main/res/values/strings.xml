@@ -31,6 +31,8 @@
     <string name="settings_api">Home Assistant control API</string>
     <string name="settings_api_port">API port</string>
     <string name="settings_api_port_hint">1024 to 65535</string>
+    <string name="settings_ip_address">Tablet IP address</string>
+    <string name="settings_ip_address_unknown">Not connected to a network</string>
     <string name="settings_api_token">API token (paste it into secrets.yaml of Home Assistant)</string>
     <string name="settings_save">Save</string>
     <string name="orientation_landscape">Landscape</string>

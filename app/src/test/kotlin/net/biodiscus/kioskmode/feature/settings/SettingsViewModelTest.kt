@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import net.biodiscus.kioskmode.core.settings.KioskSettings
 import net.biodiscus.kioskmode.testing.FakeApiTokenRepository
+import net.biodiscus.kioskmode.testing.FakeDeviceAddressProvider
 import net.biodiscus.kioskmode.testing.FakePinRepository
 import net.biodiscus.kioskmode.testing.FakeSettingsRepository
 import net.biodiscus.kioskmode.testing.MainDispatcherRule
@@ -19,8 +20,12 @@ internal class SettingsViewModelTest {
 
     private val settingsRepository = FakeSettingsRepository()
 
-    private fun createViewModel(pin: String? = "1234") =
-        SettingsViewModel(FakePinRepository(pin), settingsRepository, FakeApiTokenRepository("secret-token"))
+    private fun createViewModel(pin: String? = "1234", ipAddress: String? = "192.168.1.77") = SettingsViewModel(
+        FakePinRepository(pin),
+        settingsRepository,
+        FakeApiTokenRepository("secret-token"),
+        FakeDeviceAddressProvider(ipAddress),
+    )
 
     @Test
     fun `asks for a new pin on the first run`() = runTest {
@@ -77,7 +82,22 @@ internal class SettingsViewModelTest {
 
             viewModel.onPinSubmitted("1234")
 
-            assertEquals(SettingsUiState.Editing(KioskSettings(), "secret-token"), awaitItem())
+            assertEquals(SettingsUiState.Editing(KioskSettings(), "secret-token", "192.168.1.77"), awaitItem())
+        }
+    }
+
+    @Test
+    fun `opens the settings without an ip address when the tablet has no network`() = runTest {
+        val viewModel = createViewModel(ipAddress = null)
+
+        viewModel.uiState.test {
+            skipItems(1)
+            viewModel.onSettingsRequested()
+            skipItems(1)
+
+            viewModel.onPinSubmitted("1234")
+
+            assertEquals(SettingsUiState.Editing(KioskSettings(), "secret-token", null), awaitItem())
         }
     }
 
