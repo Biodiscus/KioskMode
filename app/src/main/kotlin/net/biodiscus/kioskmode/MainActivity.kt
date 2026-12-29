@@ -2,6 +2,7 @@ package net.biodiscus.kioskmode
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.os.Bundle
 import android.view.MotionEvent
 import android.view.WindowManager
@@ -47,6 +48,12 @@ class MainActivity : ComponentActivity() {
                 KioskApp(kioskViewModel, settingsViewModel, screenViewModel)
             }
         }
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        // WebView reads light or dark from the activity theme, which Android leaves stale when we handle uiMode ourselves.
+        theme.rebase()
+        super.onConfigurationChanged(newConfig)
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
